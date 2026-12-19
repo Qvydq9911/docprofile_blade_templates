@@ -37,7 +37,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="password" class="block text-sm font-medium text-gray-700">Пароль</label>
-                        <a href="#" class="text-xs font-medium text-blue-700 hover:underline">Забыли пароль?</a>
+                        <a href="{{ route('password.request') }}" class="text-xs font-medium text-blue-700 hover:underline">Забыли пароль?</a>
                     </div>
                     <div class="relative">
                         <i data-lucide="lock" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>

@@ -11,10 +11,10 @@
                     <i data-lucide="log-in" class="w-6 h-6"></i>
                 </div>
                 <h1 class="text-2xl font-bold text-gray-900">Вход в аккаунт</h1>
-                <p class="text-sm text-gray-500 mt-1">Введите email и пароль для доступа к документам</p>
+                <p class="text-sm text-gray-500 mt-1">Введите email и пароль для доступа к кабинету</p>
             </div>
 
-            <form action="#" method="POST" class="space-y-4">
+            <form action="{{ url('/login') }}" method="POST" class="space-y-4">
                 @csrf
 
                 <div>
@@ -25,7 +25,10 @@
                             type="email"
                             id="email"
                             name="email"
-                            placeholder="ivanov@company.ru"
+                            value="{{ old('email') }}"
+                            required
+                            autocomplete="email"
+                            placeholder="name@example.com"
                             class="w-full h-11 pl-10 pr-4 rounded-lg border border-gray-300 bg-gray-50 text-sm focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
                         >
                     </div>
@@ -42,7 +45,9 @@
                             type="password"
                             id="password"
                             name="password"
-                            placeholder="••••••••"
+                            required
+                            autocomplete="current-password"
+                            placeholder="Введите пароль"
                             class="w-full h-11 pl-10 pr-4 rounded-lg border border-gray-300 bg-gray-50 text-sm focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
                         >
                     </div>
@@ -50,7 +55,7 @@
 
                 <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer pt-1">
                     <input type="checkbox" name="remember" class="rounded border-gray-300 text-blue-700 focus:ring-blue-600">
-                    <span>Запомнить меня на этом устройстве</span>
+                    <span>Запомнить меня</span>
                 </label>
 
                 <button

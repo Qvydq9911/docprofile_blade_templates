@@ -11,21 +11,24 @@
                     <i data-lucide="user-plus" class="w-6 h-6"></i>
                 </div>
                 <h1 class="text-2xl font-bold text-gray-900">Создание аккаунта</h1>
-                <p class="text-sm text-gray-500 mt-1">Получите доступ к загрузке и сохранению документов</p>
+                <p class="text-sm text-gray-500 mt-1">Заполните данные для регистрации в системе</p>
             </div>
 
-            <form action="#" method="POST" class="space-y-4">
+            <form action="{{ url('/register') }}" method="POST" class="space-y-4">
                 @csrf
 
                 <div>
-                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1.5">ФИО или название организации</label>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1.5">Имя или название организации</label>
                     <div class="relative">
                         <i data-lucide="user" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input
                             type="text"
                             id="name"
                             name="name"
-                            placeholder="Иванов Алексей Петрович"
+                            value="{{ old('name') }}"
+                            required
+                            autocomplete="name"
+                            placeholder="Ваше имя"
                             class="w-full h-11 pl-10 pr-4 rounded-lg border border-gray-300 bg-gray-50 text-sm focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
                         >
                     </div>
@@ -39,7 +42,10 @@
                             type="email"
                             id="email"
                             name="email"
-                            placeholder="ivanov@company.ru"
+                            value="{{ old('email') }}"
+                            required
+                            autocomplete="email"
+                            placeholder="name@example.com"
                             class="w-full h-11 pl-10 pr-4 rounded-lg border border-gray-300 bg-gray-50 text-sm focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
                         >
                     </div>
@@ -53,6 +59,8 @@
                             type="password"
                             id="password"
                             name="password"
+                            required
+                            autocomplete="new-password"
                             placeholder="Минимум 8 символов"
                             class="w-full h-11 pl-10 pr-4 rounded-lg border border-gray-300 bg-gray-50 text-sm focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
                         >
@@ -67,6 +75,8 @@
                             type="password"
                             id="password_confirmation"
                             name="password_confirmation"
+                            required
+                            autocomplete="new-password"
                             placeholder="Повторите пароль"
                             class="w-full h-11 pl-10 pr-4 rounded-lg border border-gray-300 bg-gray-50 text-sm focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
                         >
@@ -74,7 +84,7 @@
                 </div>
 
                 <label class="flex items-start gap-2 text-xs text-gray-600 cursor-pointer pt-1">
-                    <input type="checkbox" class="rounded border-gray-300 text-blue-700 focus:ring-blue-600 mt-0.5">
+                    <input type="checkbox" required class="rounded border-gray-300 text-blue-700 focus:ring-blue-600 mt-0.5">
                     <span>Согласен с <a href="#" class="text-blue-700 hover:underline">условиями использования</a> и политикой обработки данных</span>
                 </label>
 

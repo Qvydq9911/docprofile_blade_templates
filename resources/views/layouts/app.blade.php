@@ -41,6 +41,7 @@
                         <input
                             type="text"
                             name="q"
+                            value="{{ request('q') }}"
                             placeholder="Название компании, ИНН или номер документа..."
                             class="w-full h-10 pl-4 pr-12 rounded-lg border border-gray-300 bg-gray-50 text-sm focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
                         >
@@ -52,13 +53,31 @@
             @endif
 
             <!-- Навигация -->
-            <nav class="flex items-center gap-5 text-sm font-medium text-gray-600 shrink-0">
+            <nav class="flex items-center gap-4 text-sm font-medium text-gray-600 shrink-0">
                 <a href="{{ url('/search') }}" class="hover:text-blue-700 transition">Компании</a>
                 <a href="{{ url('/search') }}" class="hover:text-blue-700 transition">Документы</a>
-                <a href="#" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 transition">
-                    <i data-lucide="upload" class="w-4 h-4"></i>
-                    Загрузить файл
-                </a>
+
+                <div class="h-5 w-px bg-gray-200 hidden sm:block"></div>
+
+                @auth
+                    <a href="{{ url('/profile') }}" class="hidden sm:inline-flex items-center gap-1.5 text-gray-700 hover:text-blue-700 transition">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                        Кабинет
+                    </a>
+                    <form action="{{ url('/logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit" class="px-3.5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">
+                            Выйти
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ url('/login') }}" class="px-3.5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">
+                        Войти
+                    </a>
+                    <a href="{{ url('/register') }}" class="hidden md:inline-flex items-center px-3.5 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white transition shadow-sm">
+                        Регистрация
+                    </a>
+                @endauth
             </nav>
         </div>
     </header>
@@ -72,7 +91,7 @@
     <footer class="bg-white border-t border-gray-200 mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
             <div>
-                &copy; 2026 <span class="font-semibold text-gray-700">DocProfile</span> — Система быстрого поиска корпоративных документов.
+                &copy; {{ date('Y') }} <span class="font-semibold text-gray-700">DocProfile</span> — Система поиска корпоративных документов.
             </div>
             <div class="flex gap-6">
                 <a href="#" class="hover:text-gray-800 transition">О сервисе</a>

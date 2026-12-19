@@ -32,3 +32,6 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/documents/{document}/download', [DocumentController::class, 'download']);
+Route::get('/privacy-policy', function () {
+    return view('privacy');
+})->name('privacy');

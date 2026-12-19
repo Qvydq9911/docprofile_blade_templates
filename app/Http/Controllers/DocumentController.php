@@ -4,62 +4,40 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\Document;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Illuminate\View\View;
 
 class DocumentController extends Controller
 {
-    public function store(Request $request, Company $company): RedirectResponse
+    public function store(Request $request, Company $company)
     {
-        $validated = $request->validate([
-            'number' => ['required', 'string', 'max:100'],
+        $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'category' => ['required', 'in:contract,act,invoice,charter'],
-            'document_date' => ['nullable', 'date'],
-            'file' => ['required', 'file', 'mimes:pdf,doc,docx,xls,xlsx', 'max:20480'],
+            'file' => ['required', 'file', 'max:10240'],
         ]);
 
-        $uploadedFile = $validated['file'];
-        $extension = strtolower($uploadedFile->getClientOriginalExtension());
-        $path = $uploadedFile->store("documents/{$company->id}", 'local');
+        $path = $request->file('file')->store('documents', 'public');
 
-        $company->documents()->create([
-            'user_id' => $request->user()?->id,
-            'number' => $validated['number'],
-            'title' => $validated['title'],
-            'category' => $validated['category'],
-            'document_date' => $validated['document_date'] ?? null,
+        Document::create([
+            'company_id' => $company->id,
+            'title' => $request->title,
             'file_path' => $path,
-            'original_name' => $uploadedFile->getClientOriginalName(),
-            'extension' => $extension,
-            'file_size' => $uploadedFile->getSize(),
         ]);
 
-        return back()->with('status', 'Документ загружен.');
+        return back()->with('success', 'Документ добавлен.');
     }
 
-    public function download(Document $document): StreamedResponse
+    public function destroy(Document $document)
     {
-        abort_unless(Storage::disk('local')->exists($document->file_path), 404);
-
-        $document->increment('downloads_count');
-
-        return Storage::disk('local')->download($document->file_path, $document->original_name);
-    }
-
-    public function destroy(Request $request, Document $document): RedirectResponse
-    {
-        $user = $request->user();
-        abort_unless($user && ($document->user_id === $user->id), 403);
-
-        if (Storage::disk('local')->exists($document->file_path)) {
-            Storage::disk('local')->delete($document->file_path);
-        }
-
+        Storage::disk('public')->delete($document->file_path);
         $document->delete();
 
-        return back()->with('status', 'Документ удалён.');
+        return back()->with('success', 'Документ удалён.');
+    }
+
+    public function download(Document $document)
+    {
+        return Storage::disk('public')->download($document->file_path, $document->title);
     }
 }

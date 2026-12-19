@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\Document;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class HomeController extends Controller

@@ -25,7 +25,7 @@
                 </a>
 
                 <!-- Поиск в шапке (скрыт на главной) -->
-                @if (!empty($hideHeaderSearch))
+                @if (empty($hideHeaderSearch))
                     <div class="flex-1 max-w-2xl mx-8 hidden lg:block">
                         <form action="{{ url('/search') }}" method="GET" class="relative">
                             <input type="text" name="q" placeholder="Название компании, ИНН или номер документа..."

@@ -89,6 +89,43 @@
         </div>
     </section>
 
+    <!-- Статистика системы для администраторов -->
+    @if ($adminStats)
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+        <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-200 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                    <i data-lucide="shield" class="w-5 h-5 text-indigo-600"></i>
+                    Статистика системы
+                </h2>
+                <a href="{{ route('admin.dashboard') }}" class="text-sm font-medium text-indigo-700 hover:underline">Админ-панель &rarr;</a>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-lg p-4 border border-indigo-100">
+                    <div class="text-xs text-gray-500 mb-1">Пользователи</div>
+                    <div class="text-2xl font-bold text-indigo-600">{{ $adminStats['users'] }}</div>
+                    <div class="text-xs text-emerald-600 mt-1">+{{ $adminStats['users_today'] }} сегодня</div>
+                </div>
+                <div class="bg-white rounded-lg p-4 border border-indigo-100">
+                    <div class="text-xs text-gray-500 mb-1">Компании</div>
+                    <div class="text-2xl font-bold text-indigo-600">{{ $adminStats['companies'] }}</div>
+                    <div class="text-xs text-emerald-600 mt-1">+{{ $adminStats['companies_today'] }} сегодня</div>
+                </div>
+                <div class="bg-white rounded-lg p-4 border border-indigo-100">
+                    <div class="text-xs text-gray-500 mb-1">Документы</div>
+                    <div class="text-2xl font-bold text-indigo-600">{{ $adminStats['documents'] }}</div>
+                    <div class="text-xs text-emerald-600 mt-1">+{{ $adminStats['documents_today'] }} сегодня</div>
+                </div>
+                <div class="bg-white rounded-lg p-4 border border-indigo-100">
+                    <div class="text-xs text-gray-500 mb-1">Скачивания</div>
+                    <div class="text-2xl font-bold text-indigo-600">{{ $adminStats['downloads'] }}</div>
+                    <div class="text-xs text-emerald-600 mt-1">+{{ $adminStats['downloads_today'] }} сегодня</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    @endif
+
     <!-- Все компании с документами -->
     @if ($companies->isNotEmpty())
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
@@ -122,7 +159,6 @@
                             <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Последние документы</div>
                             @foreach ($c->documents as $d)
                                 @php
-                                    $fi = \App\Support\FileFormat::of($d);
                                     $fi = \App\Support\FileFormat::of($d);
                                 @endphp
                                 <div class="flex items-center gap-2 p-2 rounded-lg bg-white border border-gray-100 hover:border-blue-200 transition">
@@ -170,9 +206,10 @@
         @if ($recent->isNotEmpty())
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 @foreach ($recent as $d)
+                    @php $fi = \App\Support\FileFormat::of($d); @endphp
                     <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-start gap-3 hover:shadow-md hover:border-blue-200 transition">
-                        <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
-                            <i data-lucide="file-text" class="w-5 h-5"></i>
+                        <div class="w-10 h-10 rounded-lg {{ $fi['class'] }} flex items-center justify-center shrink-0 border">
+                            <i data-lucide="{{ $fi['icon'] }}" class="w-5 h-5"></i>
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="font-semibold text-gray-900 truncate">{{ $d->title }}</div>

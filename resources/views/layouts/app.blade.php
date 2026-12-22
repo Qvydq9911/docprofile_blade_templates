@@ -3,106 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'DocProfile — Поиск документов и контрагентов')</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'DocProfile — Реестр корпоративных документов')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f4f6f8;
-            color: #1a202c;
-        }
-    </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-    <!-- Шапка сайта -->
-    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-            <!-- Логотип -->
-            <a href="{{ url('/') }}" class="flex items-center gap-2.5 shrink-0 group">
-                <div class="w-9 h-9 rounded-lg bg-blue-700 text-white flex items-center justify-center font-bold text-lg shadow-sm group-hover:bg-blue-800 transition">
-                    DP
-                </div>
-                <div class="flex flex-col leading-none">
-                    <span class="font-bold text-gray-900 text-lg tracking-tight">DocProfile</span>
-                    <span class="text-[11px] text-gray-500 font-medium">Реестр файлов и компаний</span>
-                </div>
-            </a>
-
-            <!-- Компактный поиск в шапке -->
-            @hasSection('hide_header_search')
-            @else
-                <form action="{{ url('/search') }}" method="GET" class="hidden md:flex flex-1 max-w-xl">
-                    <div class="relative w-full">
-                        <input
-                            type="text"
-                            name="q"
-                            value="{{ request('q') }}"
-                            placeholder="Название компании, ИНН или номер документа..."
-                            class="w-full h-10 pl-4 pr-12 rounded-lg border border-gray-300 bg-gray-50 text-sm focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition"
-                        >
-                        <button type="submit" class="absolute right-1.5 top-1.5 h-7 w-8 bg-blue-700 hover:bg-blue-800 text-white rounded-md flex items-center justify-center transition">
-                            <i data-lucide="search" class="w-4 h-4"></i>
-                        </button>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Шапка -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Логотип -->
+                <a href="{{ url('/') }}" class="flex items-center gap-2.5 shrink-0">
+                    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold flex items-center justify-center text-sm">
+                        DP
                     </div>
-                </form>
-            @endif
+                    <div>
+                        <div class="font-bold text-gray-900 text-sm leading-tight">DocProfile</div>
+                        <div class="text-[11px] text-gray-500 leading-tight">Реестр файлов и компаний</div>
+                    </div>
+                </a>
 
-            <!-- Навигация -->
-            <nav class="flex items-center gap-4 text-sm font-medium text-gray-600 shrink-0">
-                <a href="{{ url('/search') }}" class="hover:text-blue-700 transition">Компании</a>
-                <a href="{{ url('/search') }}" class="hover:text-blue-700 transition">Документы</a>
+                <!-- Поиск в шапке (скрыт на главной) -->
+                @if (!empty($hideHeaderSearch))
+                    <div class="flex-1 max-w-2xl mx-8 hidden lg:block">
+                        <form action="{{ url('/search') }}" method="GET" class="relative">
+                            <input type="text" name="q" placeholder="Название компании, ИНН или номер документа..."
+                                   class="w-full h-10 pl-10 pr-4 rounded-lg border border-gray-300 text-sm focus:border-blue-600 focus:outline-none">
+                            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        </form>
+                    </div>
+                @endif
 
-                <div class="h-5 w-px bg-gray-200 hidden sm:block"></div>
+                <!-- Навигация -->
+                <nav class="flex items-center gap-1">
+                    <a href="{{ route('companies.index') }}"
+                       class="px-3 py-2 rounded-lg text-sm font-medium transition
+                              {{ request()->routeIs('companies.*') ? 'text-blue-700 bg-blue-50 font-semibold' : 'text-gray-600 hover:text-blue-700 hover:bg-gray-50' }}">
+                        Компании
+                    </a>
+                    <a href="{{ route('documents.index') }}"
+                       class="px-3 py-2 rounded-lg text-sm font-medium transition
+                              {{ request()->routeIs('documents.*') ? 'text-blue-700 bg-blue-50 font-semibold' : 'text-gray-600 hover:text-blue-700 hover:bg-gray-50' }}">
+                        Документы
+                    </a>
 
-                @auth
-                    <a href="{{ url('/profile') }}" class="hidden sm:inline-flex items-center gap-1.5 text-gray-700 hover:text-blue-700 transition">
-                        <i data-lucide="user" class="w-4 h-4"></i>
-                        Кабинет
-                    </a>
-                    <form action="{{ url('/logout') }}" method="POST" class="inline">
-                        @csrf
-                        <button type="submit" class="px-3.5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">
-                            Выйти
-                        </button>
-                    </form>
-                @else
-                    <a href="{{ url('/login') }}" class="px-3.5 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">
-                        Войти
-                    </a>
-                    <a href="{{ url('/register') }}" class="hidden md:inline-flex items-center px-3.5 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white transition shadow-sm">
-                        Регистрация
-                    </a>
-                @endauth
-            </nav>
+                    @auth
+                        <div class="w-px h-6 bg-gray-200 mx-1"></div>
+                        <a href="{{ route('profile') }}"
+                           class="px-3 py-2 rounded-lg text-sm font-medium transition
+                                  {{ request()->routeIs('profile*') ? 'text-blue-700 bg-blue-50 font-semibold' : 'text-gray-600 hover:text-blue-700 hover:bg-gray-50' }}">
+                            <span class="hidden sm:inline">Кабинет</span>
+                        </a>
+                        @if (auth()->user()->role === 'admin')
+                            <a href="{{ route('admin.dashboard') }}"
+                               class="px-3 py-2 rounded-lg text-sm font-medium transition
+                                      {{ request()->routeIs('admin.*') ? 'text-indigo-700 bg-indigo-50 font-semibold' : 'text-gray-600 hover:text-indigo-700 hover:bg-gray-50' }}">
+                                <span class="hidden sm:inline">Админ</span>
+                            </a>
+                        @endif
+                        <form method="POST" action="{{ route('logout') }}" class="inline">
+                            @csrf
+                            <button class="px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-red-700 hover:bg-red-50 transition">
+                                Выйти
+                            </button>
+                        </form>
+                    @else
+                        <div class="w-px h-6 bg-gray-200 mx-1"></div>
+                        <a href="{{ route('login') }}"
+                           class="px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-700 hover:bg-gray-50 transition">
+                            Войти
+                        </a>
+                        <a href="{{ route('register') }}"
+                           class="px-3 py-2 rounded-lg text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 transition">
+                            Регистрация
+                        </a>
+                    @endauth
+                </nav>
+            </div>
         </div>
     </header>
 
-    <!-- Контент -->
-    <main class="flex-1">
+    <!-- Основной контент -->
+    <main>
         @yield('content')
     </main>
 
     <!-- Подвал -->
-    <footer class="bg-white border-t border-gray-200 mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500">
-            <div>
-                &copy; {{ date('Y') }} <span class="font-semibold text-gray-700">DocProfile</span> — Система поиска корпоративных документов.
-            </div>
-            <div class="flex gap-6">
-                <a href="#" class="hover:text-gray-800 transition">О сервисе</a>
-                <a href="#" class="hover:text-gray-800 transition">Регламент хранения</a>
-                <a href="#" class="hover:text-gray-800 transition">Поддержка</a>
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
+                <div>© 2026 DocProfile — Реестр корпоративных документов</div>
+                <div class="flex gap-4">
+                    <a href="{{ route('privacy') }}" class="hover:text-blue-700">Политика конфиденциальности</a>
+                </div>
             </div>
         </div>
     </footer>
 
     <script>
-        lucide.createIcons();
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) window.lucide.createIcons();
+        });
     </script>
 </body>
 </html>

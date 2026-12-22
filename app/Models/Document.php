@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Document extends Model
 {
@@ -22,24 +21,17 @@ class Document extends Model
         'extension',
         'file_size',
         'downloads_count',
+        'type',
+        'content',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'document_date' => 'date',
-            'file_size' => 'integer',
-            'downloads_count' => 'integer',
-        ];
-    }
-
-    public function company(): BelongsTo
+    public function company()
     {
         return $this->belongsTo(Company::class);
     }
 
-    public function uploader(): BelongsTo
+    public function user()
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class);
     }
 }

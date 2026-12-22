@@ -56,7 +56,7 @@
                     <tbody class="divide-y divide-slate-100">
                         @php $typeLabels = ['contract' => 'Договор', 'act' => 'Акт', 'invoice' => 'Счёт', 'charter' => 'Уставный']; @endphp
                         @foreach ($documents as $d)
-                            @php $ext = strtoupper($d->extension ?? pathinfo((string) ($d->file_path ?? $d->path ?? ''), PATHINFO_EXTENSION)); @endphp
+                            @php $fi = \App\Support\FileFormat::of($d); @endphp
                             <tr class="hover:bg-slate-50">
                                 <td class="px-4 py-3">
                                     <div class="font-medium text-slate-900 truncate max-w-[240px]">{{ $d->title }}</div>
@@ -64,7 +64,7 @@
                                 </td>
                                 <td class="px-4 py-3 text-slate-600">{{ $d->company?->name ?? '—' }}</td>
                                 <td class="px-4 py-3"><span class="px-2 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">{{ $typeLabels[$d->type] ?? '—' }}</span></td>
-                                <td class="px-4 py-3"><span class="px-2 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">{{ $ext }}</span></td>
+                                <td class="px-4 py-3"><span class="px-2 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">{{ $fi['label'] }}</span></td>
                                 <td class="px-4 py-3 text-xs text-slate-500">{{ $d->user?->name ?? 'GigaChat' }}</td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center justify-end gap-1.5">

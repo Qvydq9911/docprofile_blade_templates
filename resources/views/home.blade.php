@@ -122,18 +122,11 @@
                             <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Последние документы</div>
                             @foreach ($c->documents as $d)
                                 @php
-                                    $ext = strtoupper($d->extension ?? pathinfo((string) ($d->file_path ?? $d->path ?? ''), PATHINFO_EXTENSION));
-                                    $fmt = [
-                                        'PDF' => 'bg-red-50 text-red-700 border-red-200',
-                                        'DOCX' => 'bg-blue-50 text-blue-700 border-blue-200',
-                                        'DOC' => 'bg-blue-50 text-blue-700 border-blue-200',
-                                        'XLSX' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                        'XLS' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                        'TXT' => 'bg-gray-100 text-gray-600 border-gray-200',
-                                    ][$ext] ?? 'bg-gray-100 text-gray-600 border-gray-200';
+                                    $fi = \App\Support\FileFormat::of($d);
+                                    $fi = \App\Support\FileFormat::of($d);
                                 @endphp
                                 <div class="flex items-center gap-2 p-2 rounded-lg bg-white border border-gray-100 hover:border-blue-200 transition">
-                                    <span class="w-8 h-8 rounded-lg {{ $fmt }} text-[9px] font-bold flex items-center justify-center shrink-0 border">{{ $ext ?: 'FILE' }}</span>
+                                    <span class="w-8 h-8 rounded-lg {{ $fi['class'] }} text-[9px] font-bold flex items-center justify-center shrink-0 border">{{ $fi['label'] }}</span>
                                     <div class="min-w-0 flex-1">
                                         <div class="text-sm font-medium text-gray-900 truncate">{{ $d->title }}</div>
                                         <div class="text-xs text-gray-500">№ {{ $d->number ?: 'б/н' }} · {{ $d->created_at?->format('d.m.Y') }}</div>

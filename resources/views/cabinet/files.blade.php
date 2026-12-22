@@ -64,12 +64,12 @@
                                 @foreach ($documents as $d)
                                     @php
                                         $size = $d->file_size ?? $d->size;
-                                        $ext = strtoupper($d->extension ?? pathinfo((string) ($d->file_path ?? $d->path ?? ''), PATHINFO_EXTENSION));
+                                        $fi = \App\Support\FileFormat::of($d);
                                     @endphp
                                     <tr class="hover:bg-gray-50 transition">
                                         <td class="px-4 py-3">
                                             <div class="flex items-center gap-3">
-                                                <span class="w-10 h-9 rounded-lg bg-gray-100 text-gray-600 text-[10px] font-bold flex items-center justify-center shrink-0">{{ $ext ?: 'FILE' }}</span>
+                                                <span class="w-10 h-9 rounded-lg bg-gray-100 text-gray-600 text-[10px] font-bold flex items-center justify-center shrink-0">{{ $fi['label'] }}</span>
                                                 <div class="min-w-0">
                                                     <div class="font-semibold text-gray-900 truncate max-w-[220px]">{{ $d->title }}</div>
                                                     <div class="text-xs text-gray-500">№ {{ $d->number ?: 'б/н' }}</div>

@@ -89,3 +89,6 @@ Route::prefix('admin')->middleware(['auth', \App\Http\Middleware\AdminMiddleware
     Route::get('/downloads', [\App\Http\Controllers\AdminController::class, 'downloads'])->name('admin.downloads');
     Route::get('/logs', [\App\Http\Controllers\AdminController::class, 'logs'])->name('admin.logs');
 });
+
+// Стрим файла для встроенного просмотра (PDF в iframe)
+Route::get('/documents/{document}/file', [\App\Http\Controllers\DocumentPreviewController::class, 'file'])->name('documents.file');

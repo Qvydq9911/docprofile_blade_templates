@@ -3,28 +3,46 @@
 namespace App\Http\Controllers;
 
 use App\Models\Document;
-use Illuminate\Support\Facades\Schema;
+use App\Support\FileFormat;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DocumentPreviewController extends Controller
 {
     public function show(Document $document): View
     {
-        $columns = Schema::getColumnListing('documents');
+        $cols = FileFormat::columns();
         $fileCol = 'file_path';
-        foreach (['file_path', 'path', 'file'] as $col) {
-            if (in_array($col, $columns, true)) { $fileCol = $col; break; }
+        foreach (['file_path', 'path', 'file'] as $c) {
+            if (in_array($c, $cols, true)) { $fileCol = $c; break; }
         }
-
-        $path = (string) $document->{$fileCol};
-        $ext  = strtolower($document->extension ?? pathinfo($path, PATHINFO_EXTENSION));
 
         return view('documents.preview', [
             'document' => $document->load('company'),
-            'ext'      => $ext,
-            'fileUrl'  => $path ? Storage::disk('public')->url($path) : null,
+            'fi'       => FileFormat::of($document),
+            'fileUrl'  => route('documents.file', $document),
             'content'  => $document->content ?? null,
+        ]);
+    }
+
+    /** Отдаёт файл inline — iframe PDF работает независимо от APP_URL */
+    public function file(Document $document): StreamedResponse
+    {
+        $cols = FileFormat::columns();
+        $fileCol = 'file_path';
+        foreach (['file_path', 'path', 'file'] as $c) {
+            if (in_array($c, $cols, true)) { $fileCol = $c; break; }
+        }
+
+        $path = (string) $document->{$fileCol};
+        abort_unless($path !== '' && Storage::disk('public')->exists($path), 404, 'Файл не найден');
+
+        $fi = FileFormat::of($document);
+
+        return Storage::disk('public')->response($path, $document->title . '.' . $fi['ext'], [
+            'Content-Type'        => FileFormat::mime($fi['ext']),
+            'Content-Disposition' => 'inline; filename="' . rawurlencode($document->title . '.' . $fi['ext']) . '"',
         ]);
     }
 }

@@ -3,10 +3,9 @@
 
 @section('content')
 @php
-    $size = $document->file_size ?? $document->size;
-    $isPdf = $fi['ext'] === 'pdf';
-    $isTxt = $fi['ext'] === 'txt';
-    $isOffice = in_array($fi['ext'], ['doc','docx','xls','xlsx'], true);
+    $fi = \App\Support\FileFormat::of($document);
+    $size = $document->file_size ?? 0;
+    $content = $document->content ?? null;
 @endphp
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -27,23 +26,19 @@
                     <span class="px-2.5 py-1 rounded-full border text-xs font-semibold {{ $fi['class'] }}">{{ $fi['label'] }}</span>
                 </div>
 
-                @if ($isPdf)
-                    <iframe src="{{ $fileUrl }}" title="Просмотр PDF" class="w-full border-0 bg-gray-100" style="height: 74vh;"></iframe>
-                @elseif ($isTxt && $content)
+                @if ($content)
                     <div class="p-6 sm:p-8">
                         <div class="border-b-2 border-blue-700 pb-3 mb-5">
                             <div class="text-lg font-bold text-blue-700">{{ $document->company?->name }}</div>
                             <div class="text-xs text-gray-500">Реестр корпоративных документов DocProfile · ИНН {{ $document->company?->inn ?? '—' }}</div>
                         </div>
                         <h1 class="text-xl font-bold text-gray-900 text-center">{{ $document->title }}</h1>
-                        <div class="text-sm text-gray-500 text-center mt-1 mb-6">№ {{ $document->number ?: 'б/н' }} · {{ $document->created_at?->format('d.m.Y') }}</div>
-                        <div class="space-y-4 text-[15px] leading-7 text-gray-800 text-justify">
-                            @foreach (preg_split('/\n{2,}/u', trim($content)) ?: [] as $p)
-                                @if (trim($p))<p>{{ trim($p) }}</p>@endif
-                            @endforeach
+                        <div class="text-sm text-gray-500 text-center mt-1 mb-6">№ {{ $document->number ?: 'б/н' }} · {{ $document->document_date ? \Carbon\Carbon::parse($document->document_date)->format('d.m.Y') : $document->created_at?->format('d.m.Y') }}</div>
+                        <div class="space-y-4 text-[15px] leading-7 text-gray-800 text-justify whitespace-pre-wrap">
+                            {{ $content }}
                         </div>
                         <div class="mt-8 border border-dashed border-gray-300 rounded-lg px-4 py-3 text-xs text-gray-500">
-                            УЧЕБНЫЙ ОБРАЗЕЦ. Сформировано автоматически (GigaChat + DocProfile).
+                            УЧЕБНЫЙ ОБРАЗЕЦ. Сформировано автоматически (DocProfile). Не является юридически значимым документом.
                         </div>
                     </div>
                 @else
@@ -53,14 +48,10 @@
                         </div>
                         <h2 class="text-lg font-bold text-gray-900">Файл {{ $fi['label'] }}</h2>
                         <p class="text-sm text-gray-500 mt-1 mb-5 max-w-md mx-auto">
-                            @if ($isOffice)
-                                Браузер не показывает {{ $fi['label'] }} внутри страницы. Откройте файл в Word/Excel после скачивания.
-                            @else
-                                Предпросмотр недоступен. Скачайте файл, чтобы открыть его.
-                            @endif
+                            Предпросмотр недоступен. Скачайте файл, чтобы открыть его.
                         </p>
-                        <a href="{{ $fileUrl }}" target="_blank" class="inline-flex h-10 px-5 items-center gap-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold transition">
-                            <i data-lucide="download" class="w-4 h-4"></i> Открыть / скачать {{ $fi['label'] }}
+                        <a href="{{ url('/documents/' . $document->id . '/download') }}" class="inline-flex h-10 px-5 items-center gap-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold transition">
+                            <i data-lucide="download" class="w-4 h-4"></i> Скачать {{ $fi['label'] }}
                         </a>
                     </div>
                 @endif
@@ -73,11 +64,12 @@
                 <dl class="space-y-3 text-sm">
                     <div class="flex justify-between gap-3"><dt class="text-gray-500">Компания</dt><dd class="font-medium text-right">@if ($document->company)<a href="{{ url('/company/' . $document->company->id) }}" class="text-blue-700 hover:underline">{{ $document->company->name }}</a>@else — @endif</dd></div>
                     <div class="flex justify-between gap-3"><dt class="text-gray-500">Номер</dt><dd class="font-medium">{{ $document->number ?: 'б/н' }}</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-gray-500">Тип</dt><dd class="font-medium">{{ $document->category ?? $document->type ?? '—' }}</dd></div>
                     <div class="flex justify-between gap-3"><dt class="text-gray-500">Формат</dt><dd><span class="px-2 py-0.5 rounded-full border text-xs font-semibold {{ $fi['class'] }}">{{ $fi['label'] }}</span></dd></div>
                     <div class="flex justify-between gap-3"><dt class="text-gray-500">Размер</dt><dd class="font-medium">@if ($size){{ $size >= 1024 ? number_format($size / 1024, 1, ',', ' ') . ' КБ' : $size . ' Б' }}@else — @endif</dd></div>
                     <div class="flex justify-between gap-3"><dt class="text-gray-500">Добавлен</dt><dd class="font-medium">{{ $document->created_at?->format('d.m.Y H:i') }}</dd></div>
                 </dl>
-                <a href="{{ $fileUrl }}" target="_blank" class="mt-5 w-full h-10 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+                <a href="{{ url('/documents/' . $document->id . '/download') }}" class="mt-5 w-full h-10 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
                     <i data-lucide="download" class="w-4 h-4"></i> Скачать {{ $fi['label'] }}
                 </a>
                 @if ($document->company)

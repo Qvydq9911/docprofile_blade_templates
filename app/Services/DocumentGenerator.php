@@ -54,7 +54,7 @@ class DocumentGenerator
             }
         }
 
-        throw new RuntimeException('Не удалось сформировать файл документа.');
+        throw new RuntimeException('Не удалось сформировать файл.');
     }
 
     private function resolveFormat(string $format, array $doc): string
@@ -62,8 +62,8 @@ class DocumentGenerator
         if (in_array($format, ['pdf', 'docx', 'xlsx', 'txt'], true)) return $format;
 
         $t = mb_strtolower(($doc['title'] ?? '') . ' ' . ($doc['type'] ?? ''));
-        if (str_contains($t, 'счет') || str_contains($t, 'счёт') || str_contains($t, 'смет') || str_contains($t, 'реестр') || str_contains($t, 'invoice')) return 'xlsx';
-        if (str_contains($t, 'договор') || str_contains($t, 'акт') || str_contains($t, 'contract')) return 'docx';
+        if (str_contains($t, 'счет') || str_contains($t, 'счёт') || str_contains($t, 'invoice')) return 'xlsx';
+        if (str_contains($t, 'договор') || str_contains($t, 'акт')) return 'docx';
         return 'pdf';
     }
 
@@ -98,7 +98,7 @@ class DocumentGenerator
         }
 
         $html = '<html><head><meta charset="utf-8"><style>
-            body { font-family: "DejaVu Sans", sans-serif; font-size: 11px; color: #111827; }
+            body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #111827; }
             .head { border-bottom: 2px solid #1d4ed8; padding-bottom: 8px; margin-bottom: 14px; }
             .org { font-size: 14px; font-weight: bold; color: #1d4ed8; }
             .sub { font-size: 9px; color: #64748b; }
@@ -117,14 +117,16 @@ class DocumentGenerator
             . '<div class="num">№ ' . $e(($doc['number'] ?? '') ?: 'б/н') . ' от ' . $e(($doc['date'] ?? '') ?: now()->format('d.m.Y')) . '</div>'
             . '<table class="meta">' . $rows . '</table>'
             . $paras
-            . '<div class="sign">Руководитель ______________ / ' . $e($company['director'] ?? '') . ' &nbsp;&nbsp;&nbsp; М.П.</div>'
-            . '<div class="stamp">УЧЕБНЫЙ ОБРАЗЕЦ. Сформировано автоматически (GigaChat + DocProfile). Не является юридически значимым документом.</div>'
+            . '<div class="sign">Руководитель _______________ / ' . $e($company['director'] ?? '') . ' &nbsp;&nbsp;&nbsp; М.П.</div>'
+            . '<div class="stamp">УЧЕБНЫЙ ОБРАЗЕЦ. Сформировано автоматически (DocProfile).</div>'
             . '</body></html>';
 
         $options = new Options();
         $options->set('defaultFont', 'DejaVu Sans');
         $options->set('isRemoteEnabled', false);
         $options->set('isHtml5ParserEnabled', true);
+        $options->set('fontDir', base_path('vendor/dompdf/dompdf/lib/fonts'));
+        $options->set('fontCache', storage_path('framework/cache/dompdf'));
 
         $dompdf = new Dompdf($options);
         $dompdf->loadHtml($html, 'UTF-8');
@@ -161,9 +163,9 @@ class DocumentGenerator
         }
 
         $section->addTextBreak(2);
-        $section->addText('Руководитель ______________ / ' . ($company['director'] ?? '') . '   М.П.', ['size' => 10]);
+        $section->addText('Руководитель _______________ / ' . ($company['director'] ?? '') . '   М.П.', ['size' => 10]);
         $section->addTextBreak(1);
-        $section->addText('УЧЕБНЫЙ ОБРАЗЕЦ. Сформировано автоматически (GigaChat + DocProfile). Не является юридически значимым документом.', ['size' => 8, 'color' => '64748B']);
+        $section->addText('УЧЕБНЫЙ ОБРАЗЕЦ. Сформировано автоматически (DocProfile).', ['size' => 8, 'color' => '64748B']);
 
         $tmp = tempnam(sys_get_temp_dir(), 'docx');
         WordIO::createWriter($word, 'Word2007')->save($tmp);
@@ -197,7 +199,7 @@ class DocumentGenerator
             $sheet->getStyle('A5:E5')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB('1D4ED8');
 
             $seed  = crc32($doc['title'] ?? 'doc');
-            $names = ['Консультационные услуги', 'Техническая поддержка', 'Лицензионное ПО', 'Аудит документации', 'Обучение персонала', 'Сопровождение договора'];
+            $names = ['Консультационные услуги', 'Техническая поддержка', 'Лицензионное ПО', 'Аудит документации', 'Обучение персонала'];
             $count = 3 + ($seed % 3);
             $first = $row + 1;
 
@@ -241,7 +243,7 @@ class DocumentGenerator
         }
 
         $sheet->mergeCells('A' . $row . ':E' . $row);
-        $sheet->setCellValue('A' . $row, 'УЧЕБНЫЙ ОБРАЗЕЦ. Сформировано автоматически (GigaChat + DocProfile).');
+        $sheet->setCellValue('A' . $row, 'УЧЕБНЫЙ ОБРАЗЕЦ. Сформировано автоматически (DocProfile).');
         $sheet->getStyle('A' . $row)->getFont()->setSize(8)->getColor()->setRGB('64748B');
         $sheet->setFreezePane('A5');
 
@@ -255,7 +257,7 @@ class DocumentGenerator
 
     private function txt(array $company, array $doc, string $body): string
     {
-        $head = "УЧЕБНЫЙ ОБРАЗЕЦ (сгенерировано GigaChat, не является юридически значимым документом)\n"
+        $head = "УЧЕБНЫЙ ОБРАЗЕЦ (DocProfile)\n"
             . 'Компания: ' . ($company['name'] ?? '') . ', ИНН ' . ($company['inn'] ?? '') . "\n"
             . 'Документ: ' . ($doc['title'] ?? '') . ', № ' . (($doc['number'] ?? '') ?: 'б/н') . "\n"
             . str_repeat('-', 60) . "\n\n";

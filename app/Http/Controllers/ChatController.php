@@ -8,6 +8,13 @@ use App\Services\GigaChatService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
+/**
+ * Чат-бот поиска.
+ *
+ * Ключевое улучшение: передаём модели ПОЛНЫЙ список всех компаний из БД
+ * (не только 15, как было раньше). Модель отвечает строго по этому списку,
+ * а не по своей "памяти" о Сбербанке/Газпроме.
+ */
 class ChatController extends Controller
 {
     public function __construct(private GigaChatService $giga)
@@ -26,8 +33,11 @@ class ChatController extends Controller
         $message = trim($data['message']);
         $history = $data['history'] ?? [];
 
+        // Полный контекст реестра — ВСЕ компании и документы
+        $context = $this->registryContext();
+
         try {
-            $ai = $this->giga->assistantReply($history, $message, $this->registryContext());
+            $ai = $this->giga->assistantReply($history, $message, $context);
         } catch (\Throwable $e) {
             report($e);
             $ai = ['answer' => '', 'search' => ['company' => $message, 'inn' => null, 'doc_number' => null, 'keywords' => []]];
@@ -44,19 +54,21 @@ class ChatController extends Controller
         if ($hasIntent) {
             [$companies, $documents] = $this->find($search, $message);
 
-            if ($companies->isEmpty() && $documents->isEmpty()) {
+            // Карточку запрашиваем ТОЛЬКО если компании нет в БД
+            if ($companies->isEmpty()) {
                 $card = $this->card($search, $message);
             }
         }
 
+        // Формируем ответ
         if (! $hasIntent) {
-            $reply = trim((string) ($ai['answer'] ?? '')) ?: 'Я помогу найти компании и документы в реестре — спросите, например: «Найди устав Сбербанка».';
+            $reply = trim((string) ($ai['answer'] ?? '')) ?: 'Я помогу найти компании и документы в реестре.';
         } elseif ($companies->isNotEmpty() || $documents->isNotEmpty()) {
-            $reply = 'Готово! В реестре нашлось: компаний — ' . $companies->count() . ', документов — ' . $documents->count() . '. Результаты показаны в основной области поиска и ссылками ниже.';
+            $reply = 'Нашёл в реестре: компаний — ' . $companies->count() . ', документов — ' . $documents->count() . '.';
         } elseif ($card) {
-            $reply = 'В реестре компании «' . ($card['name'] ?? $message) . '» пока нет. GigaChat подготовил карточку компании с типовыми документами — она показана в основной области, можно добавить в один клик.';
+            $reply = 'Компании «' . ($card['name'] ?? $message) . '» пока нет в реестре. GigaChat подготовил карточку — можно добавить в один клик.';
         } else {
-            $reply = 'По запросу «' . $message . '» в реестре и у GigaChat ничего не нашлось. Уточните название компании или ИНН.';
+            $reply = 'По запросу «' . $message . '» ничего не нашлось. Уточните название или ИНН.';
         }
 
         return response()->json([
@@ -74,14 +86,36 @@ class ChatController extends Controller
         ]);
     }
 
+    /**
+     * Полный срез реестра для GigaChat.
+     *
+     * Формат компактный, чтобы уместить сотни компаний:
+     * "Компания (ИНН): док1, док2, ..."
+     *
+     * Кэш 5 минут — импорт добавляет компании, модель должна видеть свежие данные.
+     */
     private function registryContext(): string
     {
-        $companies = Company::orderBy('name')->limit(15)->pluck('name')->implode(', ');
-        $docs      = Document::latest()->limit(10)->pluck('title')->implode('; ');
+        return Cache::remember('ai:registry-context', now()->addMinutes(5), function () {
+            $companies = Company::orderBy('name')->get();
+            $docsByCompany = Document::with('company')->get()->groupBy('company_id');
 
-        return 'Компаний: ' . Company::count() . ', документов: ' . Document::count() . ".\n"
-            . 'Компании в реестре: ' . ($companies ?: 'пока нет') . "\n"
-            . 'Последние документы: ' . ($docs ?: 'пока нет');
+            if ($companies->isEmpty()) {
+                return 'Реестр пуст: компаний и документов пока нет.';
+            }
+
+            $lines = [];
+            foreach ($companies as $c) {
+                $docs = ($docsByCompany[$c->id] ?? collect())->pluck('title')->implode(', ');
+                $line = '- ' . $c->name . ' (ИНН ' . ($c->inn ?? '?') . ')';
+                if ($docs !== '') {
+                    $line .= ' — документы: ' . $docs;
+                }
+                $lines[] = $line;
+            }
+
+            return 'В реестре ' . $companies->count() . ' компаний и ' . Document::count() . " документов:\n" . implode("\n", $lines);
+        });
     }
 
     private function normalize(string $s): string
@@ -96,6 +130,15 @@ class ChatController extends Controller
         return array_values(array_filter(preg_split('/\s+/u', $this->normalize($s)), fn ($w) => mb_strlen($w) >= 4));
     }
 
+    /**
+     * Поиск в БД по намерению из ответа модели.
+     *
+     * Ищем по:
+     *  - точному совпадению имени компании (после нормализации)
+     *  - подстроке имени и ИНН
+     *  - ключевым словам в названии документа
+     *  - номеру документа
+     */
     private function find(array $s, string $fallback): array
     {
         $companyWords = $this->words($s['company'] ?? null);
@@ -106,14 +149,24 @@ class ChatController extends Controller
         if (! $inn && preg_match('/\b(\d{10}|\d{12})\b/', $fallback, $m)) $inn = $m[1];
         $num = $s['doc_number'] ?? null;
 
+        // Компании: точное совпадение нормализованного имени ИЛИ подстрока
         $companies = Company::query()
             ->where(function ($w) use ($companyWords, $inn, $fallback) {
-                foreach ($companyWords as $word) $w->orWhere('name', 'like', "%{$word}%");
+                $normFallback = $this->normalize($fallback);
+                foreach ($companyWords as $word) {
+                    $w->orWhere('name', 'like', "%{$word}%");
+                }
+                if ($normFallback !== '') {
+                    $w->orWhereRaw('LOWER(name) LIKE ?', ['%' . $normFallback . '%']);
+                }
                 if ($inn) $w->orWhere('inn', 'like', "%{$inn}%");
-                if (! $companyWords && ! $inn) $w->orWhere('name', 'like', '%' . $this->normalize($fallback) . '%');
+                if (! $companyWords && ! $inn) {
+                    $w->orWhereRaw('LOWER(name) LIKE ?', ['%' . $normFallback . '%']);
+                }
             })
-            ->orderBy('name')->limit(6)->get();
+            ->orderBy('name')->limit(10)->get();
 
+        // Документы: по ключевым словам, номеру, привязке к компании
         $documents = Document::query()->with('company')
             ->where(function ($w) use ($companyWords, $titleWords, $inn, $num, $kw, $fallback) {
                 foreach ($titleWords as $word) $w->orWhere('title', 'like', "%{$word}%");
@@ -127,17 +180,24 @@ class ChatController extends Controller
                     $w->orWhere('title', 'like', '%' . $this->normalize($fallback) . '%');
                 }
             })
-            ->latest()->limit(8)->get();
+            ->latest()->limit(10)->get();
 
         return [$companies, $documents];
     }
 
+    /**
+     * Карточка компании от GigaChat — только если компании нет в БД.
+     * Передаём список существующих компаний, чтобы модель НЕ выдумывала дубли.
+     */
     private function card(array $s, string $message): ?array
     {
         $query = ($s['company'] ?? null) ?: $message;
+        $existing = Company::pluck('name', 'inn')->map(fn ($n, $i) => $n . ' (ИНН ' . $i . ')')->implode('; ');
 
         try {
-            $card = Cache::remember('ai:card:' . md5($this->normalize($query)), now()->addHour(), fn () => $this->giga->companyCard($query));
+            $card = Cache::remember('ai:card:' . md5($this->normalize($query)), now()->addHour(), function () use ($query, $existing) {
+                return $this->giga->companyCardWithContext($query, $existing);
+            });
         } catch (\Throwable $e) {
             report($e);
             return null;

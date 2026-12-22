@@ -7,6 +7,12 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
 
+/**
+ * Обёртка над REST API GigaChat.
+ *
+ * Ключевое: передаём модели ПОЛНЫЙ список компаний из БД в контексте,
+ * чтобы она отвечала по фактам, а не по "памяти" о крупных компаниях.
+ */
 class GigaChatService
 {
     private const OAUTH_URL = 'https://ngw.devices.sberbank.ru:9443/api/v2/oauth';
@@ -91,30 +97,6 @@ class GigaChatService
         return $this->extractJson($this->chat($user, $system, 0.1, $maxTokens));
     }
 
-    /** Диалог с помощником: ответ + намерение поиска */
-    public function assistantReply(array $history, string $message, string $context): array
-    {
-        $system = "Ты — AI-помощник реестра DocProfile: помогаешь искать компании и документы.\n"
-            . "Текущее содержимое реестра:\n{$context}\n\n"
-            . "Отвечай ТОЛЬКО валидным JSON без markdown:\n"
-            . '{"answer": "краткий дружелюбный ответ на русском, 1-3 предложения", '
-            . '"search": {"company": "название компании или null", "inn": "10-12 цифр или null", '
-            . '"doc_number": "номер документа или null", "keywords": ["ключевые слова"]}}' . "\n"
-            . "Если пользователь здоровается, благодарит или спрашивает о возможностях — все поля search = null.\n"
-            . "Опирайся на список компаний реестра: «сбер» → Сбербанк и т.п.\n"
-            . "Не выдумывай найденные документы — сервер сам подставит реальные результаты поиска.";
-
-        $messages = [['role' => 'system', 'content' => $system]];
-        foreach (array_slice($history, -8) as $m) {
-            if (in_array($m['role'] ?? '', ['user', 'assistant'], true)) {
-                $messages[] = ['role' => $m['role'], 'content' => (string) ($m['content'] ?? '')];
-            }
-        }
-        $messages[] = ['role' => 'user', 'content' => $message];
-
-        return $this->extractJson($this->complete($messages, 0.3, 900));
-    }
-
     public function parseQuery(string $query): array
     {
         $data = $this->askJson(
@@ -133,18 +115,67 @@ class GigaChatService
         ];
     }
 
-    public function companyCard(string $query): array
+    /**
+     * Ответ чат-бота с ПОЛНЫМ контекстом реестра.
+     *
+     * Жёстко запрещаем модели выдумывать компании, которых нет в списке.
+     * Модель должна опираться ТОЛЬКО на переданный контекст.
+     */
+    public function assistantReply(array $history, string $message, string $context): array
+    {
+        $system = "Ты — AI-помощник реестра DocProfile.\n\n"
+            . "СОДЕРЖИМОЕ РЕЕСТРА (опирайся ТОЛЬКО на этот список):\n"
+            . "{$context}\n\n"
+            . "Отвечай ТОЛЬКО валидным JSON без markdown:\n"
+            . '{"answer": "краткий ответ на русском, 1-3 предложения", '
+            . '"search": {"company": "точное название из списка или null", '
+            . '"inn": "ИНН из списка или null", '
+            . '"doc_number": "номер документа или null", '
+            . '"keywords": ["ключевые слова"]}}' . "\n\n"
+            . "КРИТИЧЕСКИ ВАЖНО:\n"
+            . "1. Если компания ЕСТЬ в списке выше — верни её ТОЧНОЕ название.\n"
+            . "2. Если компании НЕТ в списке — в answer упомяни, что её нет в реестре, "
+            . "но в search.company верни название для поиска.\n"
+            . "3. НЕ выдумывай компании, которых нет в списке (Сбербанк, Газпром и т.д. — только если они есть в списке).\n"
+            . "4. На приветствия — все поля search = null.";
+
+        $messages = [['role' => 'system', 'content' => $system]];
+        foreach (array_slice($history, -8) as $m) {
+            if (in_array($m['role'] ?? '', ['user', 'assistant'], true)) {
+                $messages[] = ['role' => $m['role'], 'content' => (string) ($m['content'] ?? '')];
+            }
+        }
+        $messages[] = ['role' => 'user', 'content' => $message];
+
+        return $this->extractJson($this->complete($messages, 0.3, 900));
+    }
+
+    /**
+     * Карточка компании (когда её нет в БД).
+     *
+     * @param string $query    запрос пользователя
+     * @param string $existing список существующих компаний — чтобы не создавать дубли
+     */
+    public function companyCardWithContext(string $query, string $existing): array
     {
         return $this->askJson(
-            "Пользователь ищет компанию в реестре корпоративных документов. Запрос: «{$query}».\n" .
-            "Если это реальная российская компания, которая тебе известна, верни JSON:\n" .
-            '{"found": true, "name": "официальное наименование", "inn": "ИНН", "kpp": "КПП", "ogrn": "ОГРН", ' .
-            '"address": "юридический адрес", "director": "ФИО руководителя", ' .
-            '"documents": [{"title": "название", "number": "номер или б/н", "date": "YYYY-MM-DD", "description": "1-2 предложения"}]}' . "\n" .
-            "В documents положи 3–5 типовых документов (устав, свидетельство ИНН, лист записи ЕГРЮЛ, приказ о назначении директора и т.п.).\n" .
-            'Если компания неизвестна или запрос не о компании — верни {"found": false}. Не выдумывай реквизиты.',
+            "Пользователь ищет компанию: «{$query}».\n\n"
+            . "УЖЕ СУЩЕСТВУЮЩИЕ КОМПАНИИ (не создавай дубли):\n{$existing}\n\n"
+            . "Если это реальная компания, которой НЕТ в списке, верни JSON:\n"
+            . '{"found": true, "name": "официальное наименование", "inn": "ИНН", "kpp": "КПП", "ogrn": "ОГРН", '
+            . '"address": "адрес", "director": "ФИО", '
+            . '"documents": [{"title": "название", "number": "номер", "date": "YYYY-MM-DD", "description": "описание"}]}' . "\n\n"
+            . "ПРАВИЛА:\n"
+            . "1. Если компания УЖЕ ЕСТЬ в списке — верни {\"found\": false}.\n"
+            . "2. Если не уверен в реквизитах — верни {\"found\": false}.\n"
+            . "3. Не выдумывай данные.",
             'Ты — помощник реестра корпоративных документов.'
         );
+    }
+
+    public function companyCard(string $query): array
+    {
+        return $this->companyCardWithContext($query, '');
     }
 
     public function documentTexts(array $company, array $docs): array
@@ -159,7 +190,7 @@ class GigaChatService
             "Составь тексты учебных образцов документов:\n" . $list .
             'Верни JSON {"texts": ["текст 1", "текст 2", ...]} строго в том же порядке. ' .
             'Каждый текст 120–200 слов, деловой стиль, без markdown.',
-            'Ты готовишь демонстрационные, не юридически значимые документы для учебного реестра.',
+            'Ты готовишь демонстрационные документы для учебного реестра.',
             3000
         );
 

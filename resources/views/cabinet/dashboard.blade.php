@@ -15,6 +15,7 @@
         <aside class="lg:col-span-1">@include('cabinet.partials.sidebar')</aside>
 
         <div class="lg:col-span-3 space-y-6">
+            <!-- Личные KPI -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="cab-card bg-white rounded-xl border border-gray-200 shadow-sm p-5">
                     <div class="flex items-center justify-between">
@@ -39,7 +40,42 @@
                 </div>
             </div>
 
-            <div class="cab-card bg-white rounded-xl border border-gray-200 shadow-sm p-5" style="animation-delay:.2s">
+            <!-- Статистика системы (только для администратора) -->
+            @if ($systemStats)
+                <div class="cab-card bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-200 p-6" style="animation-delay:.2s">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-bold text-gray-900 text-lg flex items-center gap-2">
+                            <i data-lucide="shield" class="w-5 h-5 text-indigo-600"></i> Статистика системы
+                        </h2>
+                        <a href="{{ route('admin.dashboard') }}" class="text-sm font-medium text-indigo-700 hover:underline">Админ-панель &rarr;</a>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-lg p-4 border border-indigo-100">
+                            <div class="text-xs text-gray-500 mb-1">Аккаунты</div>
+                            <div class="text-2xl font-bold text-indigo-600">{{ $systemStats['users'] }}</div>
+                            <div class="text-xs text-emerald-600 mt-1">+{{ $systemStats['users_today'] }} сегодня</div>
+                        </div>
+                        <div class="bg-white rounded-lg p-4 border border-indigo-100">
+                            <div class="text-xs text-gray-500 mb-1">Компании</div>
+                            <div class="text-2xl font-bold text-indigo-600">{{ $systemStats['companies'] }}</div>
+                            <div class="text-xs text-emerald-600 mt-1">+{{ $systemStats['companies_today'] }} сегодня</div>
+                        </div>
+                        <div class="bg-white rounded-lg p-4 border border-indigo-100">
+                            <div class="text-xs text-gray-500 mb-1">Документы</div>
+                            <div class="text-2xl font-bold text-indigo-600">{{ $systemStats['documents'] }}</div>
+                            <div class="text-xs text-emerald-600 mt-1">+{{ $systemStats['documents_today'] }} сегодня</div>
+                        </div>
+                        <div class="bg-white rounded-lg p-4 border border-indigo-100">
+                            <div class="text-xs text-gray-500 mb-1">Скачивания</div>
+                            <div class="text-2xl font-bold text-indigo-600">{{ $systemStats['downloads'] }}</div>
+                            <div class="text-xs text-emerald-600 mt-1">+{{ $systemStats['downloads_today'] }} сегодня</div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+            <!-- График -->
+            <div class="cab-card bg-white rounded-xl border border-gray-200 shadow-sm p-5" style="animation-delay:.24s">
                 <div class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
                     <i data-lucide="bar-chart-3" class="w-5 h-5 text-blue-700"></i> Загрузки за последние 7 дней
                 </div>
@@ -56,7 +92,8 @@
                 </div>
             </div>
 
-            <div class="cab-card bg-white rounded-xl border border-gray-200 shadow-sm" style="animation-delay:.26s">
+            <!-- Последние загрузки -->
+            <div class="cab-card bg-white rounded-xl border border-gray-200 shadow-sm" style="animation-delay:.28s">
                 <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
                     <span class="font-semibold text-gray-900">Последние загрузки</span>
                     <a href="{{ route('profile.files') }}" class="text-sm font-medium text-blue-700 hover:underline">Все файлы &rarr;</a>
@@ -69,8 +106,7 @@
                                     <div class="font-medium text-gray-900 truncate">{{ $d->title }}</div>
                                     <div class="text-xs text-gray-500">{{ $d->company?->name }} · {{ $d->created_at?->format('d.m.Y H:i') }}</div>
                                 </div>
-                                <a href="{{ url('/documents/' . $d->id . '/preview') }}" title="Просмотр" class="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-gray-200 text-gray-500 hover:text-indigo-700 hover:border-indigo-500 transition shrink-0"><i data-lucide="eye" class="w-4 h-4"></i></a>
-                                    <a href="{{ url('/documents/' . $d->id . '/download') }}" class="h-8 w-8 rounded-lg border border-gray-200 text-gray-500 hover:text-blue-700 hover:border-blue-600 flex items-center justify-center transition shrink-0">
+                                <a href="{{ url('/documents/' . $d->id . '/download') }}" class="h-8 w-8 rounded-lg border border-gray-200 text-gray-500 hover:text-blue-700 hover:border-blue-600 flex items-center justify-center transition shrink-0">
                                     <i data-lucide="download" class="w-4 h-4"></i>
                                 </a>
                             </li>

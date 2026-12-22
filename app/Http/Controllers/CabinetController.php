@@ -23,12 +23,42 @@ class CabinetController extends Controller
             'count' => Document::where('user_id', $uid)->whereDate('created_at', now()->subDays($i)->toDateString())->count(),
         ]);
 
+        $systemStats = null;
+        if ($request->user()->role === 'admin') {
+            $systemStats = [
+                'users'             => \App\Models\User::count(),
+                'users_today'       => \App\Models\User::whereDate('created_at', today())->count(),
+                'companies'         => \App\Models\Company::count(),
+                'companies_today'   => \App\Models\Company::whereDate('created_at', today())->count(),
+                'documents'         => \App\Models\Document::count(),
+                'documents_today'   => \App\Models\Document::whereDate('created_at', today())->count(),
+                'downloads'         => \Illuminate\Support\Facades\DB::table('download_logs')->count(),
+                'downloads_today'   => \Illuminate\Support\Facades\DB::table('download_logs')->whereDate('created_at', today())->count(),
+            ];
+        }
+
+        $systemStats = null;
+        if ($request->user()->role === 'admin') {
+            $systemStats = [
+                'users'             => \App\Models\User::count(),
+                'users_today'       => \App\Models\User::whereDate('created_at', today())->count(),
+                'companies'         => \App\Models\Company::count(),
+                'companies_today'   => \App\Models\Company::whereDate('created_at', today())->count(),
+                'documents'         => \App\Models\Document::count(),
+                'documents_today'   => \App\Models\Document::whereDate('created_at', today())->count(),
+                'downloads'         => \Illuminate\Support\Facades\DB::table('download_logs')->count(),
+                'downloads_today'   => \Illuminate\Support\Facades\DB::table('download_logs')->whereDate('created_at', today())->count(),
+            ];
+        }
+
         return view('cabinet.dashboard', [
             'uploaded'  => Document::where('user_id', $uid)->count(),
             'favorites' => DB::table('company_user')->where('user_id', $uid)->count(),
             'downloads' => DB::table('download_logs')->where('user_id', $uid)->where('created_at', '>=', now()->startOfMonth())->count(),
             'recent'    => Document::with('company')->where('user_id', $uid)->latest()->limit(5)->get(),
             'chart'     => $chart,
+            'systemStats' => $systemStats,
+            'systemStats' => $systemStats,
         ]);
     }
 

@@ -38,6 +38,6 @@ class DocumentController extends Controller
 
     public function download(Document $document)
     {
-        return Storage::disk('public')->download($document->file_path, $document->title);
+        return app(\App\Http\Controllers\DocumentPreviewController::class)->file($document);
     }
 }

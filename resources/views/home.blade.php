@@ -93,6 +93,10 @@
     @if ($companies->isNotEmpty())
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
         <div class="flex items-center justify-between mb-5">
+    <section class="mb-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"><i data-lucide="git-compare" class="w-5 h-5 text-blue-700"></i> Сравнение компаний</h2>
+        @include('partials.comparison_table', ['compact' => true])
+    </section>
             <h2 class="text-xl font-bold text-gray-900">Компании в реестре</h2>
             <a href="{{ url('/companies') }}" class="text-sm font-medium text-blue-700 hover:underline">Все компании &rarr;</a>
         </div>

@@ -80,8 +80,9 @@
             </div>
         
             @if($document->company)
-                @include('partials.company_criteria', ['company' => $document->company])
             @endif
+        
+            @include('partials.document_criteria', ['document' => $document])
         </aside>
     </div>
 </div>

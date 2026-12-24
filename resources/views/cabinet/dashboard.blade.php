@@ -117,7 +117,12 @@
                 @endif
             </div>
 
-            <div class="flex flex-wrap gap-3">
+            
+    <section class="mt-6">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"><i data-lucide="git-compare" class="w-5 h-5 text-blue-700"></i> Сравнение компаний реестра</h2>
+        @include('partials.comparison_table', ['compact' => true])
+    </section>
+<div class="flex flex-wrap gap-3">
                 <a href="{{ route('profile.files', ['upload' => 1]) }}" class="h-10 px-5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold inline-flex items-center gap-2 transition"><i data-lucide="upload" class="w-4 h-4"></i> Загрузить файл</a>
                 <a href="{{ route('profile.favorites') }}" class="h-10 px-5 rounded-lg border border-gray-200 text-gray-700 hover:border-amber-400 hover:text-amber-600 text-sm font-semibold inline-flex items-center gap-2 transition"><i data-lucide="bookmark" class="w-4 h-4"></i> Избранное</a>
                 <a href="{{ route('profile.settings') }}" class="h-10 px-5 rounded-lg border border-gray-200 text-gray-700 hover:border-blue-600 hover:text-blue-700 text-sm font-semibold inline-flex items-center gap-2 transition"><i data-lucide="settings" class="w-4 h-4"></i> Настройки</a>
@@ -131,6 +136,5 @@
 </style>
     <section class="mt-6">
         <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"><i data-lucide="git-compare" class="w-5 h-5 text-blue-700"></i> Сравнение компаний реестра</h2>
-        @include('partials.comparison_table', ['compact' => true])
     </section>
 @endsection

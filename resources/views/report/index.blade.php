@@ -11,7 +11,7 @@
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
         <div>
             <h1 class="text-3xl font-bold text-gray-900">Отчёт по учебной практике</h1>
-            <p class="text-gray-500 mt-1">Проект DocProfile · Студент Ершов И.А. · Группа 019</p>
+            <p class="text-gray-500 mt-1">Проект DocProfile · Студент Ершов И.А. · Группа ИС-472</p>
         </div>
         <div class="flex gap-2 flex-wrap">
             <a href="{{ route('report.companies') }}" class="inline-flex h-10 px-4 items-center gap-2 rounded-lg border border-blue-600 text-blue-700 hover:bg-blue-50 text-sm font-semibold transition">

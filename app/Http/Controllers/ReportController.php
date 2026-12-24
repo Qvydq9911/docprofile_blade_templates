@@ -76,7 +76,7 @@ class ReportController extends Controller
         $section->addTextBreak(2);
         $section->addText('Проект: DocProfile', ['size' => 14], ['alignment' => 'center']);
         $section->addText('Студент: Ершов Иван Александрович', ['size' => 12], ['alignment' => 'center']);
-        $section->addText('Группа: 019', ['size' => 12], ['alignment' => 'center']);
+        $section->addText('Группа: ИС-472', ['size' => 12], ['alignment' => 'center']);
         $section->addText('Дата: ' . now()->format('d.m.Y'), ['size' => 12], ['alignment' => 'center']);
         $section->addTextBreak(3);
 

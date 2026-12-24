@@ -22,7 +22,7 @@ th { background: #eff6ff; color: #1e3a8a; font-weight: bold; }
 </head>
 <body>
 <h1>ОТЧЁТ ПО УЧЕБНОЙ ПРАКТИКЕ</h1>
-<div class="subtitle">Проект DocProfile · Студент Ершов И.А. · Группа 019 · {{ now()->format('d.m.Y') }}</div>
+<div class="subtitle">Проект DocProfile · Студент Ершов И.А. · Группа ИС-472 · {{ now()->format('d.m.Y') }}</div>
 
 <h2>1. Метрики проекта</h2>
 <div class="metrics">

@@ -108,3 +108,6 @@ Route::get('/report/companies', [\App\Http\Controllers\CompanyReportController::
 Route::get('/report/companies/download', [\App\Http\Controllers\CompanyReportController::class, 'download'])->name('report.companies.download');
 Route::get('/report/documents', [\App\Http\Controllers\DocumentReportController::class, 'index'])->name('report.documents');
 Route::get('/report/documents/download', [\App\Http\Controllers\DocumentReportController::class, 'download'])->name('report.documents.download');
+
+// Полная таблица сравнения всех компаний
+Route::get('/report/companies/all', [\App\Http\Controllers\CompanyComparisonController::class, 'index'])->name('report.comparison.all');

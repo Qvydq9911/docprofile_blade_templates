@@ -5,13 +5,12 @@ namespace App\Services;
 use App\Models\Company;
 use App\Models\CompanyReview;
 use App\Models\Document;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class CompanyComparisonService
 {
     /**
-     * Топ компаний по числу документов с метриками сравнения.
-     *
-     * @return array<int, array<string, mixed>>
+     * Топ компаний по числу документов (для главной/кабинета/отчёта).
      */
     public function top(int $limit = 10): array
     {
@@ -21,9 +20,48 @@ class CompanyComparisonService
             ->limit($limit)
             ->get();
 
+        return $this->buildRows($companies);
+    }
+
+    /**
+     * Все компании с пагинацией (для отдельной страницы).
+     */
+    public function all(int $perPage = 50): LengthAwarePaginator
+    {
+        $companies = Company::withCount('documents')
+            ->orderByDesc('documents_count')
+            ->orderBy('name')
+            ->paginate($perPage);
+
+        // Для каждой страницы считаем метрики
+        $companies->getCollection()->transform(function ($c) {
+            $cs = $c->criteriaSummary();
+            return [
+                'id'              => $c->id,
+                'name'            => $c->name,
+                'inn'             => $c->inn,
+                'industry'        => $c->industry ?: '—',
+                'city'            => $c->city ?: '—',
+                'type'            => $this->legalType($c->name),
+                'documents_count' => (int) $c->documents_count,
+                'avg_rating'      => round((float) ($c->reviews()->avg('rating') ?? 0), 1),
+                'reviews_count'   => (int) $c->reviews()->count(),
+                'criteria_score'  => $cs['total_score'],
+                'has_inn'         => !empty($c->inn) && $c->inn !== '—',
+                'has_director'    => !empty($c->director) && $c->director !== '—',
+                'has_city'        => !empty($c->city),
+                'has_industry'    => !empty($c->industry),
+                'downloads'       => (int) $c->documents()->sum('downloads_count'),
+            ];
+        });
+
+        return $companies;
+    }
+
+    private function buildRows($companies): array
+    {
         $ids = $companies->pluck('id')->all();
 
-        // Средний рейтинг и число оценок — одним запросом (без leftJoinSub, чтобы не конфликтовать с withCount)
         $rating = CompanyReview::query()
             ->selectRaw('company_id, avg(rating) as avg_rating, count(*) as cnt')
             ->whereIn('company_id', $ids)
@@ -31,7 +69,6 @@ class CompanyComparisonService
             ->get()
             ->keyBy('company_id');
 
-        // Сумма скачиваний
         $downloads = Document::query()
             ->selectRaw('company_id, sum(downloads_count) as dl')
             ->whereIn('company_id', $ids)

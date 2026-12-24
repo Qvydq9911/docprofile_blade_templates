@@ -27,6 +27,7 @@
     <!-- Ключевые метрики -->
     <section class="mb-8">
         <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"><i data-lucide="git-compare" class="w-5 h-5 text-blue-700"></i> Сравнение топ-10 компаний</h2>
+        <a href="/report/companies/all" class="text-sm font-medium text-blue-700 hover:underline ml-3">Все компании →</a>
         @include('partials.comparison_table', ['rows' => $metrics['comparison'] ?? [], 'compact' => false])
     </section>
 

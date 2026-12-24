@@ -131,6 +131,6 @@
 </style>
     <section class="mt-6">
         <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"><i data-lucide="git-compare" class="w-5 h-5 text-blue-700"></i> Сравнение компаний реестра</h2>
-        @include('partials.comparison_table', ['rows' => $comparison ?? [], 'compact' => true])
+        @include('partials.comparison_table', ['compact' => true])
     </section>
 @endsection

@@ -3,9 +3,8 @@
 namespace App\Services;
 
 use App\Models\Company;
-use App\Models\Document;
 use App\Models\CompanyReview;
-use Illuminate\Support\Facades\DB;
+use App\Models\Document;
 
 class CompanyComparisonService
 {
@@ -17,27 +16,22 @@ class CompanyComparisonService
     public function top(int $limit = 10): array
     {
         $companies = Company::withCount('documents')
-            ->leftJoinSub(
-                CompanyReview::query()
-                    ->selectRaw('company_id, avg(rating) as avg_rating, count(*) as reviews_count')
-                    ->groupBy('company_id'),
-                'rv',
-                'companies.id',
-                '=',
-                'rv.company_id'
-            )
             ->orderByDesc('documents_count')
-            ->orderBy('companies.name')
+            ->orderBy('name')
             ->limit($limit)
-            ->get([
-                'companies.*',
-                'documents_count',
-                'rv.avg_rating',
-                'rv.reviews_count',
-            ]);
+            ->get();
 
-        // Сумма скачиваний одним запросом (без N+1)
         $ids = $companies->pluck('id')->all();
+
+        // Средний рейтинг и число оценок — одним запросом (без leftJoinSub, чтобы не конфликтовать с withCount)
+        $rating = CompanyReview::query()
+            ->selectRaw('company_id, avg(rating) as avg_rating, count(*) as cnt')
+            ->whereIn('company_id', $ids)
+            ->groupBy('company_id')
+            ->get()
+            ->keyBy('company_id');
+
+        // Сумма скачиваний
         $downloads = Document::query()
             ->selectRaw('company_id, sum(downloads_count) as dl')
             ->whereIn('company_id', $ids)
@@ -47,6 +41,8 @@ class CompanyComparisonService
         $result = [];
         foreach ($companies as $c) {
             $cs = $c->criteriaSummary();
+            $rv = $rating->get($c->id);
+
             $result[] = [
                 'id'              => $c->id,
                 'name'            => $c->name,
@@ -55,8 +51,8 @@ class CompanyComparisonService
                 'city'            => $c->city ?: '—',
                 'type'            => $this->legalType($c->name),
                 'documents_count' => (int) $c->documents_count,
-                'avg_rating'      => round((float) ($c->avg_rating ?? 0), 1),
-                'reviews_count'   => (int) ($c->reviews_count ?? 0),
+                'avg_rating'      => $rv ? round((float) $rv->avg_rating, 1) : 0,
+                'reviews_count'   => $rv ? (int) $rv->cnt : 0,
                 'criteria_score'  => $cs['total_score'],
                 'has_inn'         => !empty($c->inn) && $c->inn !== '—',
                 'has_director'    => !empty($c->director) && $c->director !== '—',

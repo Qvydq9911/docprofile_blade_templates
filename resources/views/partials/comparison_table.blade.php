@@ -1,5 +1,5 @@
 @php
-    $rows = $rows ?? app(\App\Services\CompanyComparisonService::class)->top($limit ?? 6);
+    $rows = (!isset($rows) || empty($rows)) ? app(\App\Services\CompanyComparisonService::class)->top($limit ?? 6) : $rows;
     $compact = $compact ?? false;
 @endphp
 @if (!empty($rows))
@@ -44,7 +44,12 @@
                         @endunless
                         <td class="px-3 py-3 text-center"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">{{ $r['documents_count'] }}</span></td>
                         <td class="px-3 py-3 text-center">
-                            <div class="flex items-center justify-center gap-1"><span class="text-yellow-500">★</span><span class="font-semibold">{{ $r['avg_rating'] }}</span></div>
+                            <div class="flex items-center justify-center gap-0.5 text-yellow-500 text-xs">
+                                @for ($s = 0; $s < 5; $s++)
+                                    @if ($s < round($r['avg_rating']))★@else☆@endif
+                                @endfor
+                            </div>
+                            <div class="text-xs font-semibold text-gray-700">{{ $r['avg_rating'] }}</div>
                             <div class="text-[10px] text-gray-400">{{ $r['reviews_count'] }} оц.</div>
                         </td>
                         <td class="px-3 py-3 text-center">

@@ -207,6 +207,7 @@ class CompanyReportController extends Controller
             'types' => $types,
             'avg_rating' => $avgRating,
             'reviews_count' => $reviewsCount,
+            'comparison' => $this->getComparison(),
             'data_quality_score' => round(($withInn + $withDirector + $withCity + $withIndustry) / max(1, $total * 4) * 100),
         ];
     }
@@ -221,4 +222,43 @@ class CompanyReportController extends Controller
             ['name' => 'Уникальность', 'max' => 10, 'desc' => 'Нет дубликатов по ИНН и названию'],
         ];
     }
+
+    private function getComparison(): array
+    {
+        $companies = Company::withCount("documents")
+            ->with(["reviews" => function($q) {
+                $q->selectRaw("company_id, avg(rating) as avg_rating, count(*) as cnt")
+                  ->groupBy("company_id");
+            }])
+            ->orderByDesc("documents_count")
+            ->limit(10)
+            ->get();
+        
+        $result = [];
+        foreach ($companies as $c) {
+            $cs = $c->criteriaSummary();
+            $rs = $c->ratingSummary();
+            
+            $result[] = [
+                "id" => $c->id,
+                "name" => $c->name,
+                "inn" => $c->inn,
+                "industry" => $c->industry ?: "—",
+                "city" => $c->city ?: "—",
+                "type" => preg_match("/ПАО/i", $c->name) ? "ПАО" : (preg_match("/ООО/i", $c->name) ? "ООО" : (preg_match("/АО/i", $c->name) ? "АО" : "Другое")),
+                "documents_count" => $c->documents_count,
+                "avg_rating" => $rs["avg"],
+                "reviews_count" => $rs["count"],
+                "criteria_score" => $cs["total_score"],
+                "has_inn" => !empty($c->inn) && $c->inn !== "—" ? "✅" : "❌",
+                "has_director" => !empty($c->director) && $c->director !== "—" ? "✅" : "❌",
+                "has_city" => !empty($c->city) ? "✅" : "❌",
+                "has_industry" => !empty($c->industry) ? "✅" : "❌",
+                "downloads" => (int) $c->documents()->sum("downloads_count"),
+            ];
+        }
+        
+        return $result;
+    }
+
 }

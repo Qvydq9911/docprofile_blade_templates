@@ -158,6 +158,82 @@
         </div>
     </section>
 
+
+    <!-- Сравнение топ-10 компаний -->
+    <section class="mb-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i data-lucide="git-compare" class="w-5 h-5 text-blue-700"></i> Сравнение топ-10 компаний
+        </h2>
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
+                        <tr>
+                            <th class="text-left px-3 py-3">#</th>
+                            <th class="text-left px-3 py-3">Компания</th>
+                            <th class="text-left px-3 py-3">Тип</th>
+                            <th class="text-left px-3 py-3">Отрасль</th>
+                            <th class="text-left px-3 py-3">Город</th>
+                            <th class="text-center px-3 py-3">Документов</th>
+                            <th class="text-center px-3 py-3">Рейтинг</th>
+                            <th class="text-center px-3 py-3">Балл</th>
+                            <th class="text-center px-3 py-3">ИНН</th>
+                            <th class="text-center px-3 py-3">Директор</th>
+                            <th class="text-center px-3 py-3">Город</th>
+                            <th class="text-center px-3 py-3">Отрасль</th>
+                            <th class="text-right px-3 py-3">Скачиваний</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        @foreach ($metrics["comparison"] as $i => $row)
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-3 py-3 text-gray-400">{{ $i + 1 }}</td>
+                                <td class="px-3 py-3">
+                                    <a href="{{ url("/company/" . $row["id"]) }}" class="font-medium text-gray-900 hover:text-blue-700 truncate block max-w-xs">
+                                        {{ $row["name"] }}
+                                    </a>
+                                    <div class="text-xs text-gray-500">ИНН {{ $row["inn"] }}</div>
+                                </td>
+                                <td class="px-3 py-3">
+                                    <span class="px-2 py-0.5 rounded-full {{ $row["type"] === "ПАО" ? "bg-purple-50 text-purple-700" : ($row["type"] === "ООО" ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-700") }} text-xs font-semibold">
+                                        {{ $row["type"] }}
+                                    </span>
+                                </td>
+                                <td class="px-3 py-3 text-xs text-gray-600 truncate max-w-[120px]">{{ $row["industry"] }}</td>
+                                <td class="px-3 py-3 text-xs text-gray-600">{{ $row["city"] }}</td>
+                                <td class="px-3 py-3 text-center">
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">{{ $row["documents_count"] }}</span>
+                                </td>
+                                <td class="px-3 py-3 text-center">
+                                    <div class="flex items-center justify-center gap-1">
+                                        <span class="text-yellow-500 text-xs">★</span>
+                                        <span class="font-semibold text-gray-700">{{ $row["avg_rating"] }}</span>
+                                    </div>
+                                    <div class="text-[10px] text-gray-400">{{ $row["reviews_count"] }} оц.</div>
+                                </td>
+                                <td class="px-3 py-3 text-center">
+                                    <span class="px-2 py-0.5 rounded-full {{ $row["criteria_score"] >= 80 ? "bg-emerald-50 text-emerald-700" : ($row["criteria_score"] >= 60 ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700") }} text-xs font-bold">
+                                        {{ $row["criteria_score"] }}
+                                    </span>
+                                </td>
+                                <td class="px-3 py-3 text-center text-lg">{{ $row["has_inn"] }}</td>
+                                <td class="px-3 py-3 text-center text-lg">{{ $row["has_director"] }}</td>
+                                <td class="px-3 py-3 text-center text-lg">{{ $row["has_city"] }}</td>
+                                <td class="px-3 py-3 text-center text-lg">{{ $row["has_industry"] }}</td>
+                                <td class="px-3 py-3 text-right">
+                                    <span class="font-semibold text-gray-700">{{ $row["downloads"] }}</span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <p class="text-xs text-gray-500 mt-2">
+            ✅ — поле заполнено · ❌ — поле отсутствует · Балл — средний по 4 критериям (макс. 100)
+        </p>
+    </section>
+
     <!-- Критерии оценки компаний -->
     <section class="mb-8">
         <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">

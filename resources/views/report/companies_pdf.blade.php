@@ -85,6 +85,29 @@
         @endforeach
     </table>
 
+
+    <h2>Сравнение топ-10 компаний</h2>
+    <table>
+        <tr>
+            <th>#</th><th>Компания</th><th>Тип</th><th>Документов</th><th>Рейтинг</th><th>Балл</th><th>ИНН</th><th>Дир.</th><th>Гор.</th><th>Отр.</th><th>Скач.</th>
+        </tr>
+        @foreach ($metrics["comparison"] as $i => $row)
+            <tr>
+                <td>{{ $i + 1 }}</td>
+                <td>{{ $row["name"] }}</td>
+                <td>{{ $row["type"] }}</td>
+                <td>{{ $row["documents_count"] }}</td>
+                <td>{{ $row["avg_rating"] }}</td>
+                <td>{{ $row["criteria_score"] }}</td>
+                <td>{{ $row["has_inn"] }}</td>
+                <td>{{ $row["has_director"] }}</td>
+                <td>{{ $row["has_city"] }}</td>
+                <td>{{ $row["has_industry"] }}</td>
+                <td>{{ $row["downloads"] }}</td>
+            </tr>
+        @endforeach
+    </table>
+
     <h2>3. Критерии оценки компаний</h2>
     <table>
         <tr><th>Критерий</th><th>Описание</th><th>Балл</th></tr>

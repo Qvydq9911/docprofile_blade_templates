@@ -78,6 +78,10 @@
                     </a>
                 @endif
             </div>
+        
+            @if($document->company)
+                @include('partials.company_criteria', ['company' => $document->company])
+            @endif
         </aside>
     </div>
 </div>

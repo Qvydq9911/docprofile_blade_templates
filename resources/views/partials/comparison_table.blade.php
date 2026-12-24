@@ -1,5 +1,6 @@
 @php
-    $rows = (!isset($rows) || empty($rows)) ? app(\App\Services\CompanyComparisonService::class)->top($limit ?? 6) : $rows;
+    $svc = app(\App\Services\CompanyComparisonService::class);
+    $rows = (!empty($all)) ? $svc->all() : ((!isset($rows) || empty($rows)) ? $svc->top($limit ?? 6) : $rows);
     $compact = $compact ?? false;
 @endphp
 @if (!empty($rows))

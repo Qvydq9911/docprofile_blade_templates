@@ -95,7 +95,7 @@
         
     <section class="mb-8">
         <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"><i data-lucide="git-compare" class="w-5 h-5 text-blue-700"></i> Сравнение компаний</h2>
-        @include('partials.comparison_table', ['compact' => true])
+        @include('partials.comparison_table', ['all' => true, 'compact' => true])
     </section>
 <div class="flex items-center justify-between mb-5">
             <h2 class="text-xl font-bold text-gray-900">Компании в реестре</h2>

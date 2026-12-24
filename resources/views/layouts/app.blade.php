@@ -47,6 +47,11 @@
                               {{ request()->routeIs('documents.*') ? 'text-blue-700 bg-blue-50 font-semibold' : 'text-gray-600 hover:text-blue-700 hover:bg-gray-50' }}">
                         Документы
                     </a>
+                    <a href="{{ route('report.index') }}"
+                       class="px-3 py-2 rounded-lg text-sm font-medium transition
+                              {{ request()->routeIs('report.*') ? 'text-blue-700 bg-blue-50 font-semibold' : 'text-gray-600 hover:text-blue-700 hover:bg-gray-50' }}">
+                        Отчёт
+                    </a>
 
                     @auth
                         <div class="w-px h-6 bg-gray-200 mx-1"></div>

@@ -92,3 +92,19 @@ Route::prefix('admin')->middleware(['auth', \App\Http\Middleware\AdminMiddleware
 
 // Стрим файла для встроенного просмотра (PDF в iframe)
 Route::get('/documents/{document}/file', [\App\Http\Controllers\DocumentPreviewController::class, 'file'])->name('documents.file');
+
+// Отчёт по компаниям
+Route::get('/report/companies', [\App\Http\Controllers\CompanyReportController::class, 'index'])->name('report.companies');
+Route::get('/report/companies/download', [\App\Http\Controllers\CompanyReportController::class, 'download'])->name('report.companies.download');
+
+// Отчёт по документам
+Route::get('/report/documents', [\App\Http\Controllers\DocumentReportController::class, 'index'])->name('report.documents');
+Route::get('/report/documents/download', [\App\Http\Controllers\DocumentReportController::class, 'download'])->name('report.documents.download');
+
+// Отчёты
+Route::get('/report', [\App\Http\Controllers\ReportController::class, 'index'])->name('report.index');
+Route::get('/report/download', [\App\Http\Controllers\ReportController::class, 'download'])->name('report.download');
+Route::get('/report/companies', [\App\Http\Controllers\CompanyReportController::class, 'index'])->name('report.companies');
+Route::get('/report/companies/download', [\App\Http\Controllers\CompanyReportController::class, 'download'])->name('report.companies.download');
+Route::get('/report/documents', [\App\Http\Controllers\DocumentReportController::class, 'index'])->name('report.documents');
+Route::get('/report/documents/download', [\App\Http\Controllers\DocumentReportController::class, 'download'])->name('report.documents.download');

@@ -43,6 +43,7 @@
                             <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold">ИНН {{ $company->inn ?? '—' }}</span>
                             <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">{{ $docs->count() }} документов</span>
                             <span class="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">добавлена {{ $company->created_at?->format('d.m.Y') }}</span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-700">@include('partials.company_rating', ['company' => $company])</span>
                         </div>
                     </div>
                 </div>

@@ -39,4 +39,7 @@ class Company extends Model
         return $this->belongsToMany(User::class, 'company_user_favorites')
             ->withTimestamps();
     }
+    public function reviews() { return $this->hasMany(\App\Models\CompanyReview::class); }
+    private ?array $ratingCache = null;
+    public function ratingSummary(): array { if ($this->ratingCache !== null) return $this->ratingCache; $r = $this->reviews()->selectRaw("avg(rating) a, count(*) c")->first(); return $this->ratingCache = ["avg" => round($r->a ?? 0, 1), "count" => $r->c ?? 0]; }
 }

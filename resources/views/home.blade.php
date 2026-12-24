@@ -112,7 +112,7 @@
                                 {{ mb_strtoupper(mb_substr($c->name, 0, 2)) }}
                             </div>
                             <div class="min-w-0 flex-1">
-                                <a href="{{ url('/company/' . $c->id) }}" class="font-bold text-gray-900 hover:text-blue-700 block truncate text-base">{{ $c->name }}</a>
+                                <a href="{{ url('/company/' . $c->id) }}" class="font-bold text-gray-900 hover:text-blue-700 block truncate text-base">{{ $c->name }}</a> <a href="{{ url('/compare?ids=' . $c->id) }}" title="Сравнить" class="ml-2 inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800"><i data-lucide="git-compare" class="w-3.5 h-3.5"></i>Сравнить</a>
                                 <div class="flex flex-wrap gap-1.5 mt-1.5">
                                     <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">ИНН {{ $c->inn ?? '—' }}</span>
                                     <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">{{ $c->documents_count }} док.</span>

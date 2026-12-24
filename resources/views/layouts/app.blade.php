@@ -52,7 +52,7 @@
                               {{ request()->routeIs('report.*') ? 'text-blue-700 bg-blue-50 font-semibold' : 'text-gray-600 hover:text-blue-700 hover:bg-gray-50' }}">
                         Отчёт
                     </a>
-
+                    <a href="{{ url('/compare') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition {{ request()->is('compare') ? 'text-blue-700 bg-blue-50 font-semibold' : 'text-gray-600 hover:text-blue-700 hover:bg-gray-50' }}">Сравнить</a>
                     @auth
                         <div class="w-px h-6 bg-gray-200 mx-1"></div>
                         <a href="{{ route('profile') }}"
@@ -111,5 +111,6 @@
             if (window.lucide) window.lucide.createIcons();
         });
     </script>
+    @stack('scripts')
 </body>
 </html>

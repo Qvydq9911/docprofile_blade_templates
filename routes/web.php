@@ -111,3 +111,9 @@ Route::get('/report/documents/download', [\App\Http\Controllers\DocumentReportCo
 
 // Полная таблица сравнения всех компаний
 Route::get('/report/companies/all', [\App\Http\Controllers\CompanyComparisonController::class, 'index'])->name('report.comparison.all');
+
+// Интерактивное сравнение компаний
+
+// Интерактивное сравнение компаний
+Route::get('/compare', [\App\Http\Controllers\CompareController::class, 'index'])->name('compare.index');
+Route::get('/compare/search', [\App\Http\Controllers\CompareController::class, 'search'])->name('compare.search');

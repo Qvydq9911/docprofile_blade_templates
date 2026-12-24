@@ -134,7 +134,4 @@
     @keyframes cab-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     .cab-card { animation: cab-in .5s ease both; }
 </style>
-    <section class="mt-6">
-        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2"><i data-lucide="git-compare" class="w-5 h-5 text-blue-700"></i> Сравнение компаний реестра</h2>
-    </section>
 @endsection
